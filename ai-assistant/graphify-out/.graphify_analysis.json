@@ -1,0 +1,361 @@
+{
+  "communities": {
+    "0": [
+      "backend_app_api_auth",
+      "backend_app_api_auth_get_current_user_profile",
+      "backend_app_api_auth_login_user",
+      "backend_app_api_auth_register_user",
+      "backend_app_api_auth_update_user_profile",
+      "backend_app_schemas_user",
+      "backend_app_schemas_user_tokenresponse",
+      "backend_app_schemas_user_userloginrequest",
+      "backend_app_schemas_user_userprofileupdaterequest",
+      "backend_app_schemas_user_userregisterrequest",
+      "backend_app_schemas_user_userresponse",
+      "backend_app_services_user_service",
+      "backend_app_services_user_service_rationale_13",
+      "backend_app_services_user_service_rationale_35",
+      "backend_app_services_user_service_rationale_52",
+      "backend_app_services_user_service_rationale_62",
+      "backend_app_services_user_service_userservice",
+      "backend_app_services_user_service_userservice_authenticate_user",
+      "backend_app_services_user_service_userservice_get_user_by_id",
+      "backend_app_services_user_service_userservice_register_user",
+      "backend_app_services_user_service_userservice_update_user_profile",
+      "basemodel",
+      "get",
+      "patch",
+      "post"
+    ],
+    "1": [
+      "asyncio",
+      "backend_tests_test_auth",
+      "backend_tests_test_auth_get_test_client",
+      "backend_tests_test_auth_rationale_113",
+      "backend_tests_test_auth_rationale_137",
+      "backend_tests_test_auth_rationale_160",
+      "backend_tests_test_auth_rationale_168",
+      "backend_tests_test_auth_rationale_17",
+      "backend_tests_test_auth_rationale_203",
+      "backend_tests_test_auth_rationale_34",
+      "backend_tests_test_auth_rationale_50",
+      "backend_tests_test_auth_rationale_73",
+      "backend_tests_test_auth_rationale_92",
+      "backend_tests_test_auth_test_admin_gmail_user_login_success",
+      "backend_tests_test_auth_test_admin_user_login_success",
+      "backend_tests_test_auth_test_duplicate_email_registration_failure",
+      "backend_tests_test_auth_test_get_current_user_profile_invalid_token_failure",
+      "backend_tests_test_auth_test_get_current_user_profile_with_token",
+      "backend_tests_test_auth_test_update_user_profile_success",
+      "backend_tests_test_auth_test_update_user_profile_unauthorized",
+      "backend_tests_test_auth_test_user_login_invalid_password_failure",
+      "backend_tests_test_auth_test_user_login_success_returns_jwt",
+      "backend_tests_test_auth_test_user_registration_success"
+    ],
+    "2": [
+      "frontend_package",
+      "frontend_package_dependencies",
+      "frontend_package_dependencies_lucide_react",
+      "frontend_package_dependencies_react",
+      "frontend_package_dependencies_react_dom",
+      "frontend_package_name",
+      "frontend_package_private",
+      "frontend_package_scripts",
+      "frontend_package_scripts_build",
+      "frontend_package_scripts_dev",
+      "frontend_package_scripts_lint",
+      "frontend_package_scripts_preview",
+      "frontend_package_scripts_test",
+      "frontend_package_scripts_test_watch",
+      "frontend_package_type",
+      "frontend_package_version",
+      "lucide_react",
+      "react",
+      "react_dom"
+    ],
+    "3": [
+      "frontend_package_devdependencies",
+      "frontend_package_devdependencies_jsdom",
+      "frontend_package_devdependencies_testing_library_jest_dom",
+      "frontend_package_devdependencies_testing_library_react",
+      "frontend_package_devdependencies_testing_library_user_event",
+      "frontend_package_devdependencies_types_react",
+      "frontend_package_devdependencies_types_react_dom",
+      "frontend_package_devdependencies_vite",
+      "frontend_package_devdependencies_vitejs_plugin_react",
+      "frontend_package_devdependencies_vitest",
+      "jsdom",
+      "testing_library_jest_dom",
+      "testing_library_react",
+      "testing_library_user_event",
+      "types_react",
+      "types_react_dom",
+      "vite",
+      "vitejs_plugin_react",
+      "vitest"
+    ],
+    "4": [
+      "asyncsession",
+      "backend_app_config",
+      "backend_app_config_settings",
+      "backend_app_db_postgres",
+      "backend_app_db_postgres_get_db_session",
+      "backend_app_db_postgres_init_db",
+      "backend_app_db_postgres_rationale_22",
+      "backend_app_db_postgres_rationale_44",
+      "backend_app_db_seed",
+      "backend_app_db_seed_rationale_9",
+      "backend_app_db_seed_seed_admin_user",
+      "backend_app_main",
+      "backend_app_main_lifespan",
+      "backend_app_main_py_get",
+      "backend_app_main_root",
+      "basesettings",
+      "fastapi"
+    ],
+    "5": [
+      "backend_app_api_auth_get_user_service",
+      "backend_app_api_auth_py_asyncsession",
+      "backend_app_api_auth_rationale_16",
+      "backend_app_repositories_user_repository",
+      "backend_app_repositories_user_repository_py_asyncsession",
+      "backend_app_repositories_user_repository_rationale_11",
+      "backend_app_repositories_user_repository_rationale_17",
+      "backend_app_repositories_user_repository_rationale_23",
+      "backend_app_repositories_user_repository_rationale_30",
+      "backend_app_repositories_user_repository_userrepository",
+      "backend_app_repositories_user_repository_userrepository_create",
+      "backend_app_repositories_user_repository_userrepository_get_by_email",
+      "backend_app_repositories_user_repository_userrepository_get_by_id",
+      "backend_app_repositories_user_repository_userrepository_init",
+      "backend_app_repositories_user_repository_userrepository_update",
+      "backend_app_services_user_service_userservice_init",
+      "user"
+    ],
+    "6": [
+      "backend_app_api_auth_get_authenticated_user_id",
+      "backend_app_api_auth_rationale_22",
+      "backend_app_core_security",
+      "backend_app_core_security_create_access_token",
+      "backend_app_core_security_decode_access_token",
+      "backend_app_core_security_hash_password",
+      "backend_app_core_security_rationale_11",
+      "backend_app_core_security_rationale_20",
+      "backend_app_core_security_rationale_30",
+      "backend_app_core_security_rationale_46",
+      "backend_app_core_security_verify_password",
+      "httpauthorizationcredentials",
+      "timedelta"
+    ],
+    "7": [
+      "asynciomotorclient",
+      "backend_app_api_health",
+      "backend_app_api_health_databasestatus",
+      "backend_app_api_health_get_health_status",
+      "backend_app_api_health_healthresponse",
+      "backend_app_api_health_py_get",
+      "backend_app_db_mongo",
+      "backend_app_db_mongo_check_mongo_health",
+      "backend_app_db_mongo_get_mongo_client",
+      "backend_app_db_mongo_rationale_15",
+      "backend_app_db_postgres_check_postgres_health",
+      "backend_app_db_postgres_rationale_61"
+    ],
+    "8": [
+      "frontend_src_app",
+      "frontend_src_app_app",
+      "frontend_src_components_aiassistantapp",
+      "frontend_src_components_aiassistantapp_action_chips",
+      "frontend_src_components_aiassistantapp_aiassistantapp",
+      "frontend_src_components_aiassistantapp_design_system",
+      "frontend_src_components_tests_aiassistantapp_test",
+      "frontend_src_main"
+    ],
+    "9": [
+      "frontend_src_components_loginform",
+      "frontend_src_components_loginform_loginform",
+      "frontend_src_components_registerform",
+      "frontend_src_components_registerform_registerform",
+      "frontend_src_components_tests_auth_test",
+      "frontend_src_components_welcomescreen",
+      "frontend_src_components_welcomescreen_welcomescreen"
+    ],
+    "10": [
+      "backend_app_models_user",
+      "backend_app_models_user_base",
+      "backend_app_models_user_user",
+      "backend_app_models_user_utc_now",
+      "declarativebase"
+    ],
+    "11": [
+      "backend_app_api_init",
+      "backend_app_api_init_rationale_1"
+    ],
+    "12": [
+      "backend_app_db_init",
+      "backend_app_db_init_rationale_1"
+    ],
+    "13": [
+      "backend_app_init",
+      "backend_app_init_rationale_1"
+    ],
+    "14": [
+      "backend_scripts_schema",
+      "backend_scripts_schema_users"
+    ],
+    "15": [
+      "backend_app_api_auth_py_get"
+    ],
+    "16": [
+      "backend_app_db_postgres_py_asyncsession"
+    ],
+    "17": [
+      "backend_app_db_seed_py_asyncsession"
+    ],
+    "18": [
+      "frontend_src_test_setup"
+    ],
+    "19": [
+      "frontend_vite_config"
+    ],
+    "20": [
+      "pkg_ai_assistant_backend"
+    ]
+  },
+  "cohesion": {
+    "0": 0.19,
+    "1": 0.16205533596837945,
+    "2": 0.10526315789473684,
+    "3": 0.10526315789473684,
+    "4": 0.16176470588235295,
+    "5": 0.13970588235294118,
+    "6": 0.15384615384615385,
+    "7": 0.25757575757575757,
+    "8": 0.32142857142857145,
+    "9": 0.2857142857142857,
+    "10": 0.5,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0
+  },
+  "gods": [
+    {
+      "id": "backend_app_services_user_service_userservice",
+      "label": "UserService",
+      "degree": 18
+    },
+    {
+      "id": "backend_tests_test_auth_get_test_client",
+      "label": "get_test_client()",
+      "degree": 12
+    },
+    {
+      "id": "backend_app_repositories_user_repository_userrepository",
+      "label": "UserRepository",
+      "degree": 11
+    },
+    {
+      "id": "backend_app_schemas_user_userresponse",
+      "label": "UserResponse",
+      "degree": 8
+    },
+    {
+      "id": "frontend_package_scripts",
+      "label": "scripts",
+      "degree": 7
+    },
+    {
+      "id": "backend_app_schemas_user_userregisterrequest",
+      "label": "UserRegisterRequest",
+      "degree": 7
+    },
+    {
+      "id": "backend_app_schemas_user_userloginrequest",
+      "label": "UserLoginRequest",
+      "degree": 7
+    },
+    {
+      "id": "backend_app_schemas_user_userprofileupdaterequest",
+      "label": "UserProfileUpdateRequest",
+      "degree": 7
+    },
+    {
+      "id": "backend_app_db_postgres_init_db",
+      "label": "init_db()",
+      "degree": 6
+    },
+    {
+      "id": "backend_app_db_seed_seed_admin_user",
+      "label": "seed_admin_user()",
+      "degree": 6
+    }
+  ],
+  "surprises": [
+    {
+      "source": "seed_admin_user()",
+      "target": "User",
+      "source_files": [
+        "backend/app/db/seed.py",
+        "backend/app/models/user.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "seed_admin_user()",
+      "target": "hash_password()",
+      "source_files": [
+        "backend/app/db/seed.py",
+        "backend/app/core/security.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "get_test_client()",
+      "target": "init_db()",
+      "source_files": [
+        "backend/tests/test_auth.py",
+        "backend/app/db/postgres.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "calls",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "get_user_service()",
+      "target": "UserService",
+      "source_files": [
+        "backend/app/api/auth.py",
+        "backend/app/services/user_service.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "UserService",
+      "target": "UserRepository",
+      "source_files": [
+        "backend/app/services/user_service.py",
+        "backend/app/repositories/user_repository.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}
