@@ -1,0 +1,66 @@
+services:
+  # PostgreSQL 17 - Relational Metadata Store (Datasets catalog & Dashboard widgets)
+  postgres:
+    image: postgres:17-alpine
+    container_name: data_insights_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-data_insights}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/scripts/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-data_insights}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Python API Backend (FastAPI + DuckDB + LangChain DeepAgents)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: data_insights_backend
+    restart: always
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-data_insights}
+      - ENVIRONMENT=${ENVIRONMENT:-development}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-gemini-3.5-flash-lite}
+      - STORAGE_DATASET_DIR=storage/datasets
+      - MAX_UPLOAD_SIZE_MB=${MAX_UPLOAD_SIZE_MB:-100}
+    volumes:
+      - ./backend/app:/app/app
+      - dataset_storage:/app/storage/datasets
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "uv run python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/api/health\")'"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  # React Frontend (Vite + TypeScript + Apache ECharts + Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: data_insights_frontend
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-3001}:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+    name: data_insights_postgres_data
+  dataset_storage:
+    name: data_insights_dataset_storage

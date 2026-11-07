@@ -3,8 +3,9 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 
 WORKDIR /app
 
-# Enable bytecode compilation
+# Enable bytecode compilation and disable python output buffering for instant logging
 ENV UV_COMPILE_BYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
 # Copy project specification files and README first for caching
 COPY pyproject.toml README.md /app/

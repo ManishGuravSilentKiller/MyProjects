@@ -1,34 +1,49 @@
 {
   "communities": {
     "0": [
-      "backend_app_api_auth",
-      "backend_app_api_auth_get_current_user_profile",
-      "backend_app_api_auth_login_user",
-      "backend_app_api_auth_register_user",
-      "backend_app_api_auth_update_user_profile",
-      "backend_app_schemas_user",
-      "backend_app_schemas_user_tokenresponse",
-      "backend_app_schemas_user_userloginrequest",
-      "backend_app_schemas_user_userprofileupdaterequest",
-      "backend_app_schemas_user_userregisterrequest",
-      "backend_app_schemas_user_userresponse",
-      "backend_app_services_user_service",
-      "backend_app_services_user_service_rationale_13",
-      "backend_app_services_user_service_rationale_35",
-      "backend_app_services_user_service_rationale_52",
-      "backend_app_services_user_service_rationale_62",
-      "backend_app_services_user_service_userservice",
-      "backend_app_services_user_service_userservice_authenticate_user",
-      "backend_app_services_user_service_userservice_get_user_by_id",
-      "backend_app_services_user_service_userservice_register_user",
-      "backend_app_services_user_service_userservice_update_user_profile",
-      "basemodel",
-      "get",
-      "patch",
-      "post"
+      "asynciomotorclient",
+      "backend_app_config",
+      "backend_app_config_settings",
+      "backend_app_db_mongo",
+      "backend_app_db_mongo_check_mongo_health",
+      "backend_app_db_mongo_get_mongo_client",
+      "backend_app_db_mongo_rationale_15",
+      "backend_app_services_embedding_service",
+      "backend_app_services_embedding_service_embeddingservice",
+      "backend_app_services_embedding_service_embeddingservice_generate_deterministic_vector",
+      "backend_app_services_embedding_service_embeddingservice_get_embedding",
+      "backend_app_services_embedding_service_embeddingservice_init",
+      "backend_app_services_embedding_service_rationale_28",
+      "backend_app_services_embedding_service_rationale_55",
+      "backend_app_services_memory_service",
+      "backend_app_services_memory_service_memoryservice",
+      "backend_app_services_memory_service_memoryservice_delete_memory",
+      "backend_app_services_memory_service_memoryservice_delete_mongo_doc",
+      "backend_app_services_memory_service_memoryservice_ensure_vector_collection",
+      "backend_app_services_memory_service_memoryservice_find_mongo_docs",
+      "backend_app_services_memory_service_memoryservice_init",
+      "backend_app_services_memory_service_memoryservice_insert_mongo_doc",
+      "backend_app_services_memory_service_memoryservice_list_memories",
+      "backend_app_services_memory_service_memoryservice_list_mongo_docs",
+      "backend_app_services_memory_service_memoryservice_search_memories",
+      "backend_app_services_memory_service_memoryservice_store_memory",
+      "backend_app_services_memory_service_rationale_104",
+      "backend_app_services_memory_service_rationale_156",
+      "backend_app_services_memory_service_rationale_19",
+      "backend_app_services_memory_service_rationale_197",
+      "backend_app_services_memory_service_rationale_201",
+      "backend_app_services_memory_service_rationale_32",
+      "backend_app_services_memory_service_rationale_44",
+      "backend_app_services_memory_service_rationale_61",
+      "backend_app_services_memory_service_rationale_80",
+      "basesettings"
     ],
     "1": [
       "asyncio",
+      "backend_app_db_postgres_init_db",
+      "backend_app_db_postgres_rationale_22",
+      "backend_tests_test_agent_rationale_52",
+      "backend_tests_test_agent_test_api_agent_chat_endpoint_with_auth_and_metrics",
       "backend_tests_test_auth",
       "backend_tests_test_auth_get_test_client",
       "backend_tests_test_auth_rationale_113",
@@ -50,9 +65,112 @@
       "backend_tests_test_auth_test_update_user_profile_unauthorized",
       "backend_tests_test_auth_test_user_login_invalid_password_failure",
       "backend_tests_test_auth_test_user_login_success_returns_jwt",
-      "backend_tests_test_auth_test_user_registration_success"
+      "backend_tests_test_auth_test_user_registration_success",
+      "backend_tests_test_vector_db_rationale_90",
+      "backend_tests_test_vector_db_test_api_health_endpoint_includes_qdrant"
     ],
     "2": [
+      "backend_app_api_auth",
+      "backend_app_api_auth_get_current_user_profile",
+      "backend_app_api_auth_get_user_service",
+      "backend_app_api_auth_login_user",
+      "backend_app_api_auth_py_asyncsession",
+      "backend_app_api_auth_rationale_16",
+      "backend_app_api_auth_register_user",
+      "backend_app_api_auth_update_user_profile",
+      "backend_app_schemas_user",
+      "backend_app_schemas_user_tokenresponse",
+      "backend_app_schemas_user_userloginrequest",
+      "backend_app_schemas_user_userprofileupdaterequest",
+      "backend_app_schemas_user_userregisterrequest",
+      "backend_app_schemas_user_userresponse",
+      "backend_app_services_user_service",
+      "backend_app_services_user_service_rationale_13",
+      "backend_app_services_user_service_rationale_35",
+      "backend_app_services_user_service_rationale_52",
+      "backend_app_services_user_service_rationale_62",
+      "backend_app_services_user_service_userservice",
+      "backend_app_services_user_service_userservice_authenticate_user",
+      "backend_app_services_user_service_userservice_get_user_by_id",
+      "backend_app_services_user_service_userservice_register_user",
+      "backend_app_services_user_service_userservice_update_user_profile",
+      "basemodel",
+      "patch",
+      "post"
+    ],
+    "3": [
+      "any",
+      "backend_app_services_agent_service",
+      "backend_app_services_agent_service_build_agent_tools",
+      "backend_app_services_agent_service_extract_text_content",
+      "backend_app_services_agent_service_extract_token_metrics",
+      "backend_app_services_agent_service_forgetuserinfoinput",
+      "backend_app_services_agent_service_listinfoinput",
+      "backend_app_services_agent_service_py_basemodel",
+      "backend_app_services_agent_service_rationale_103",
+      "backend_app_services_agent_service_rationale_187",
+      "backend_app_services_agent_service_rationale_22",
+      "backend_app_services_agent_service_rationale_49",
+      "backend_app_services_agent_service_recallinfoinput",
+      "backend_app_services_agent_service_rememberinfoinput",
+      "backend_app_services_agent_service_run_agent_turn",
+      "backend_app_services_llm_factory",
+      "backend_app_services_llm_factory_get_chat_model",
+      "backend_app_services_llm_factory_py_any",
+      "backend_app_services_llm_factory_rationale_13",
+      "backend_tests_test_agent",
+      "backend_tests_test_agent_rationale_23",
+      "backend_tests_test_agent_test_agent_tools_execution",
+      "basechatmodel",
+      "memoryservice"
+    ],
+    "4": [
+      "asyncqdrantclient",
+      "backend_app_api_health",
+      "backend_app_api_health_databasestatus",
+      "backend_app_api_health_get_health_status",
+      "backend_app_api_health_healthresponse",
+      "backend_app_api_health_py_get",
+      "backend_app_db_vector",
+      "backend_app_db_vector_check_qdrant_health",
+      "backend_app_db_vector_get_qdrant_client",
+      "backend_app_db_vector_rationale_30",
+      "backend_app_db_vector_rationale_41",
+      "backend_app_db_vector_rationale_9",
+      "backend_app_db_vector_reset_qdrant_client",
+      "backend_tests_test_agent_cleanup",
+      "backend_tests_test_vector_db",
+      "backend_tests_test_vector_db_cleanup_vector_client",
+      "backend_tests_test_vector_db_rationale_23",
+      "backend_tests_test_vector_db_rationale_33",
+      "backend_tests_test_vector_db_rationale_80",
+      "backend_tests_test_vector_db_test_check_qdrant_health",
+      "backend_tests_test_vector_db_test_qdrant_client_initialization_in_test_mode",
+      "backend_tests_test_vector_db_test_qdrant_collection_creation_and_point_storage",
+      "fixture"
+    ],
+    "5": [
+      "backend_app_api_agent",
+      "backend_app_api_agent_chat_with_agent",
+      "backend_app_api_agent_delete_user_memory",
+      "backend_app_api_agent_list_user_memories",
+      "backend_app_main",
+      "backend_app_main_lifespan",
+      "backend_app_main_py_get",
+      "backend_app_main_root",
+      "backend_app_schemas_agent",
+      "backend_app_schemas_agent_agentchatrequest",
+      "backend_app_schemas_agent_agentchatresponse",
+      "backend_app_schemas_agent_agentmetrics",
+      "backend_app_schemas_agent_chatmessageitem",
+      "backend_app_schemas_agent_memoryitem",
+      "backend_app_schemas_agent_memorylistresponse",
+      "backend_app_schemas_agent_py_basemodel",
+      "delete",
+      "fastapi",
+      "get"
+    ],
+    "6": [
       "frontend_package",
       "frontend_package_dependencies",
       "frontend_package_dependencies_lucide_react",
@@ -73,7 +191,7 @@
       "react",
       "react_dom"
     ],
-    "3": [
+    "7": [
       "frontend_package_devdependencies",
       "frontend_package_devdependencies_jsdom",
       "frontend_package_devdependencies_testing_library_jest_dom",
@@ -94,29 +212,25 @@
       "vitejs_plugin_react",
       "vitest"
     ],
-    "4": [
+    "8": [
       "asyncsession",
-      "backend_app_config",
-      "backend_app_config_settings",
+      "backend_app_core_security_hash_password",
+      "backend_app_core_security_rationale_11",
       "backend_app_db_postgres",
+      "backend_app_db_postgres_check_postgres_health",
       "backend_app_db_postgres_get_db_session",
-      "backend_app_db_postgres_init_db",
-      "backend_app_db_postgres_rationale_22",
       "backend_app_db_postgres_rationale_44",
+      "backend_app_db_postgres_rationale_61",
       "backend_app_db_seed",
       "backend_app_db_seed_rationale_9",
       "backend_app_db_seed_seed_admin_user",
-      "backend_app_main",
-      "backend_app_main_lifespan",
-      "backend_app_main_py_get",
-      "backend_app_main_root",
-      "basesettings",
-      "fastapi"
+      "backend_app_models_user",
+      "backend_app_models_user_base",
+      "backend_app_models_user_user",
+      "backend_app_models_user_utc_now",
+      "declarativebase"
     ],
-    "5": [
-      "backend_app_api_auth_get_user_service",
-      "backend_app_api_auth_py_asyncsession",
-      "backend_app_api_auth_rationale_16",
+    "9": [
       "backend_app_repositories_user_repository",
       "backend_app_repositories_user_repository_py_asyncsession",
       "backend_app_repositories_user_repository_rationale_11",
@@ -132,14 +246,12 @@
       "backend_app_services_user_service_userservice_init",
       "user"
     ],
-    "6": [
+    "10": [
       "backend_app_api_auth_get_authenticated_user_id",
       "backend_app_api_auth_rationale_22",
       "backend_app_core_security",
       "backend_app_core_security_create_access_token",
       "backend_app_core_security_decode_access_token",
-      "backend_app_core_security_hash_password",
-      "backend_app_core_security_rationale_11",
       "backend_app_core_security_rationale_20",
       "backend_app_core_security_rationale_30",
       "backend_app_core_security_rationale_46",
@@ -147,31 +259,29 @@
       "httpauthorizationcredentials",
       "timedelta"
     ],
-    "7": [
-      "asynciomotorclient",
-      "backend_app_api_health",
-      "backend_app_api_health_databasestatus",
-      "backend_app_api_health_get_health_status",
-      "backend_app_api_health_healthresponse",
-      "backend_app_api_health_py_get",
-      "backend_app_db_mongo",
-      "backend_app_db_mongo_check_mongo_health",
-      "backend_app_db_mongo_get_mongo_client",
-      "backend_app_db_mongo_rationale_15",
-      "backend_app_db_postgres_check_postgres_health",
-      "backend_app_db_postgres_rationale_61"
+    "11": [
+      "backend_tests_test_memory_service",
+      "backend_tests_test_memory_service_cleanup",
+      "backend_tests_test_memory_service_py_asyncio",
+      "backend_tests_test_memory_service_py_fixture",
+      "backend_tests_test_memory_service_rationale_18",
+      "backend_tests_test_memory_service_rationale_58",
+      "backend_tests_test_memory_service_rationale_91",
+      "backend_tests_test_memory_service_test_list_and_delete_memory",
+      "backend_tests_test_memory_service_test_memory_user_isolation",
+      "backend_tests_test_memory_service_test_store_and_recall_memory_two_tier"
     ],
-    "8": [
+    "12": [
       "frontend_src_app",
       "frontend_src_app_app",
       "frontend_src_components_aiassistantapp",
-      "frontend_src_components_aiassistantapp_action_chips",
       "frontend_src_components_aiassistantapp_aiassistantapp",
+      "frontend_src_components_aiassistantapp_conversation_starters",
       "frontend_src_components_aiassistantapp_design_system",
       "frontend_src_components_tests_aiassistantapp_test",
       "frontend_src_main"
     ],
-    "9": [
+    "13": [
       "frontend_src_components_loginform",
       "frontend_src_components_loginform_loginform",
       "frontend_src_components_registerform",
@@ -180,76 +290,93 @@
       "frontend_src_components_welcomescreen",
       "frontend_src_components_welcomescreen_welcomescreen"
     ],
-    "10": [
-      "backend_app_models_user",
-      "backend_app_models_user_base",
-      "backend_app_models_user_user",
-      "backend_app_models_user_utc_now",
-      "declarativebase"
-    ],
-    "11": [
+    "14": [
       "backend_app_api_init",
       "backend_app_api_init_rationale_1"
     ],
-    "12": [
+    "15": [
       "backend_app_db_init",
       "backend_app_db_init_rationale_1"
     ],
-    "13": [
+    "16": [
       "backend_app_init",
       "backend_app_init_rationale_1"
     ],
-    "14": [
+    "17": [
       "backend_scripts_schema",
       "backend_scripts_schema_users"
     ],
-    "15": [
-      "backend_app_api_auth_py_get"
-    ],
-    "16": [
-      "backend_app_db_postgres_py_asyncsession"
-    ],
-    "17": [
-      "backend_app_db_seed_py_asyncsession"
-    ],
     "18": [
-      "frontend_src_test_setup"
+      "backend_app_api_agent_py_get"
     ],
     "19": [
-      "frontend_vite_config"
+      "backend_app_api_auth_py_get"
     ],
     "20": [
+      "backend_app_db_postgres_py_asyncsession"
+    ],
+    "21": [
+      "backend_app_db_seed_py_asyncsession"
+    ],
+    "22": [
+      "backend_app_services_agent_service_py_any"
+    ],
+    "23": [
+      "backend_tests_test_agent_py_asyncio"
+    ],
+    "24": [
+      "backend_tests_test_agent_py_fixture"
+    ],
+    "25": [
+      "frontend_src_test_setup"
+    ],
+    "26": [
+      "frontend_vite_config"
+    ],
+    "27": [
       "pkg_ai_assistant_backend"
     ]
   },
   "cohesion": {
-    "0": 0.19,
-    "1": 0.16205533596837945,
-    "2": 0.10526315789473684,
-    "3": 0.10526315789473684,
-    "4": 0.16176470588235295,
-    "5": 0.13970588235294118,
-    "6": 0.15384615384615385,
-    "7": 0.25757575757575757,
-    "8": 0.32142857142857145,
-    "9": 0.2857142857142857,
-    "10": 0.5,
-    "11": 1.0,
-    "12": 1.0,
-    "13": 1.0,
+    "0": 0.08095238095238096,
+    "1": 0.1206896551724138,
+    "2": 0.17094017094017094,
+    "3": 0.12318840579710146,
+    "4": 0.1383399209486166,
+    "5": 0.19298245614035087,
+    "6": 0.10526315789473684,
+    "7": 0.10526315789473684,
+    "8": 0.13333333333333333,
+    "9": 0.17582417582417584,
+    "10": 0.18181818181818182,
+    "11": 0.24444444444444444,
+    "12": 0.32142857142857145,
+    "13": 0.2857142857142857,
     "14": 1.0,
     "15": 1.0,
     "16": 1.0,
     "17": 1.0,
     "18": 1.0,
     "19": 1.0,
-    "20": 1.0
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0,
+    "24": 1.0,
+    "25": 1.0,
+    "26": 1.0,
+    "27": 1.0
   },
   "gods": [
     {
       "id": "backend_app_services_user_service_userservice",
       "label": "UserService",
       "degree": 18
+    },
+    {
+      "id": "backend_app_services_memory_service_memoryservice",
+      "label": "MemoryService",
+      "degree": 16
     },
     {
       "id": "backend_tests_test_auth_get_test_client",
@@ -262,19 +389,19 @@
       "degree": 11
     },
     {
+      "id": "backend_app_db_vector_get_qdrant_client",
+      "label": "get_qdrant_client()",
+      "degree": 11
+    },
+    {
+      "id": "backend_app_services_agent_service_run_agent_turn",
+      "label": "run_agent_turn()",
+      "degree": 10
+    },
+    {
       "id": "backend_app_schemas_user_userresponse",
       "label": "UserResponse",
       "degree": 8
-    },
-    {
-      "id": "frontend_package_scripts",
-      "label": "scripts",
-      "degree": 7
-    },
-    {
-      "id": "backend_app_schemas_user_userregisterrequest",
-      "label": "UserRegisterRequest",
-      "degree": 7
     },
     {
       "id": "backend_app_schemas_user_userloginrequest",
@@ -287,56 +414,18 @@
       "degree": 7
     },
     {
-      "id": "backend_app_db_postgres_init_db",
-      "label": "init_db()",
-      "degree": 6
-    },
-    {
-      "id": "backend_app_db_seed_seed_admin_user",
-      "label": "seed_admin_user()",
-      "degree": 6
+      "id": "backend_app_schemas_user_userregisterrequest",
+      "label": "UserRegisterRequest",
+      "degree": 7
     }
   ],
   "surprises": [
     {
-      "source": "seed_admin_user()",
-      "target": "User",
-      "source_files": [
-        "backend/app/db/seed.py",
-        "backend/app/models/user.py"
-      ],
-      "confidence": "INFERRED",
-      "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
-    },
-    {
-      "source": "seed_admin_user()",
-      "target": "hash_password()",
-      "source_files": [
-        "backend/app/db/seed.py",
-        "backend/app/core/security.py"
-      ],
-      "confidence": "INFERRED",
-      "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
-    },
-    {
-      "source": "get_test_client()",
-      "target": "init_db()",
-      "source_files": [
-        "backend/tests/test_auth.py",
-        "backend/app/db/postgres.py"
-      ],
-      "confidence": "INFERRED",
-      "relation": "calls",
-      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
-    },
-    {
       "source": "get_user_service()",
-      "target": "UserService",
+      "target": "UserRepository",
       "source_files": [
         "backend/app/api/auth.py",
-        "backend/app/services/user_service.py"
+        "backend/app/repositories/user_repository.py"
       ],
       "confidence": "INFERRED",
       "relation": "uses",
@@ -348,6 +437,39 @@
       "source_files": [
         "backend/app/services/user_service.py",
         "backend/app/repositories/user_repository.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "test_list_and_delete_memory()",
+      "target": "MemoryService",
+      "source_files": [
+        "backend/tests/test_memory_service.py",
+        "backend/app/services/memory_service.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "test_memory_user_isolation()",
+      "target": "MemoryService",
+      "source_files": [
+        "backend/tests/test_memory_service.py",
+        "backend/app/services/memory_service.py"
+      ],
+      "confidence": "INFERRED",
+      "relation": "uses",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "test_store_and_recall_memory_two_tier()",
+      "target": "MemoryService",
+      "source_files": [
+        "backend/tests/test_memory_service.py",
+        "backend/app/services/memory_service.py"
       ],
       "confidence": "INFERRED",
       "relation": "uses",

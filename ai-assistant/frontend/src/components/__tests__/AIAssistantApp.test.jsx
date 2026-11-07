@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import AIAssistantApp from '../AIAssistantApp';
 
-describe('AIAssistantApp - Light Theme & State Machine Tests', () => {
+describe('AIAssistantApp - Agentic Conversational UI Tests', () => {
   it('renders Theme Selector with Professional Clean Light as default', () => {
     render(<AIAssistantApp />);
     const themeSelect = screen.getByRole('combobox');
@@ -35,7 +35,7 @@ describe('AIAssistantApp - Light Theme & State Machine Tests', () => {
     expect(screen.queryByText(/valid email/i)).not.toBeInTheDocument();
   });
 
-  it('allows entering admin credentials (admin@gmail.com / admin) without client-side blocking', async () => {
+  it('allows entering admin credentials and transitions directly to conversational CHAT view', async () => {
     render(<AIAssistantApp />);
     const emailInput = screen.getByPlaceholderText('name@organization.com');
     const passwordInput = screen.getByPlaceholderText('••••••••••••');
@@ -44,17 +44,17 @@ describe('AIAssistantApp - Light Theme & State Machine Tests', () => {
     fireEvent.change(emailInput, { target: { value: 'admin@gmail.com' } });
     fireEvent.change(passwordInput, { target: { value: 'admin' } });
 
-    expect(screen.queryByText(/Must be 8\+ chars/i)).not.toBeInTheDocument();
     expect(submitBtn).not.toBeDisabled();
-
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
+      expect(screen.getByText('Gemini Deep Agent')).toBeInTheDocument();
     });
+    expect(screen.getByText('Admin Console')).toBeInTheDocument();
+    expect(screen.getByText('Saved Memories')).toBeInTheDocument();
   });
 
-  it('transitions to WELCOME dashboard on valid credentials and derives name from email', async () => {
+  it('transitions to CHAT view with conversational greeting and prompt starters on login', async () => {
     render(<AIAssistantApp />);
     const emailInput = screen.getByPlaceholderText('name@organization.com');
     const passwordInput = screen.getByPlaceholderText('••••••••••••');
@@ -67,47 +67,41 @@ describe('AIAssistantApp - Light Theme & State Machine Tests', () => {
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/Welcome back, Sarah Connor/i)).toBeInTheDocument();
+      expect(screen.getByText(/How can I help you today, Sarah/i)).toBeInTheDocument();
     });
-    expect(screen.getByText('Analyze System Architecture')).toBeInTheDocument();
-    expect(screen.getByText('Generate Theme Integration Scripts')).toBeInTheDocument();
-    expect(screen.getByText('Audit Security Credentials')).toBeInTheDocument();
-    expect(screen.getByText('Open Conversation Workspace')).toBeInTheDocument();
+    expect(screen.getByText('Remember a preference')).toBeInTheDocument();
+    expect(screen.getByText('Recall stored memories')).toBeInTheDocument();
   });
 
-  it('clicking an action chip transitions to CHAT view with query immediately posted', async () => {
+  it('clicking a conversational prompt starter immediately sends the message to agent', async () => {
     render(<AIAssistantApp />);
     fireEvent.change(screen.getByPlaceholderText('name@organization.com'), { target: { value: 'alex@work.com' } });
     fireEvent.change(screen.getByPlaceholderText('••••••••••••'), { target: { value: 'SecurePass999$' } });
     fireEvent.click(screen.getByRole('button', { name: /continue to workspace/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Analyze System Architecture')).toBeInTheDocument();
+      expect(screen.getByText('Remember a preference')).toBeInTheDocument();
     });
 
-    const chip = screen.getByText('Analyze System Architecture');
-    fireEvent.click(chip);
+    const suggestion = screen.getByText('Remember a preference');
+    fireEvent.click(suggestion);
 
-    expect(screen.getByText('Conversational AI Workspace')).toBeInTheDocument();
-    expect(screen.getByText('Analyze System Architecture')).toBeInTheDocument();
-    expect(screen.getByText('Return to Hub')).toBeInTheDocument();
+    expect(screen.getByText(/Remember that my primary programming languages/i)).toBeInTheDocument();
   });
 
-  it('routes back to WELCOME dashboard when clicking Return to Hub in CHAT view', async () => {
+  it('opens and closes the Saved Memories modal', async () => {
     render(<AIAssistantApp />);
     fireEvent.change(screen.getByPlaceholderText('name@organization.com'), { target: { value: 'user@test.com' } });
     fireEvent.change(screen.getByPlaceholderText('••••••••••••'), { target: { value: 'ValidPass123!' } });
     fireEvent.click(screen.getByRole('button', { name: /continue to workspace/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Open Conversation Workspace')).toBeInTheDocument();
+      expect(screen.getByText('Saved Memories')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText('Open Conversation Workspace'));
-    expect(screen.getByText('Conversational AI Workspace')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Return to Hub'));
-    expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Saved Memories'));
+    expect(screen.getByText('Saved Semantic Memories')).toBeInTheDocument();
+    expect(screen.getByText('MongoDB + Qdrant')).toBeInTheDocument();
   });
 
   it('navigates to PROFILE view, displays immutable email, and allows editing user details', async () => {
@@ -117,21 +111,18 @@ describe('AIAssistantApp - Light Theme & State Machine Tests', () => {
     fireEvent.click(screen.getByRole('button', { name: /continue to workspace/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();
+      expect(screen.getByTitle('View & Edit Profile')).toBeInTheDocument();
     });
 
-    // Click on Profile / User Info trigger in header
     const profileBtn = screen.getByTitle('View & Edit Profile');
     fireEvent.click(profileBtn);
 
-    // Profile view rendered
     expect(screen.getByText('User Profile & Account Details')).toBeInTheDocument();
     expect(screen.getByText('Email cannot be changed')).toBeInTheDocument();
     
     const emailField = screen.getByDisplayValue('john.doe@org.com');
     expect(emailField).toBeDisabled();
 
-    // Edit First Name & Last Name
     const firstNameInput = screen.getByLabelText(/first name/i);
     fireEvent.change(firstNameInput, { target: { value: 'Jonathan' } });
 

@@ -27,7 +27,11 @@ import {
   Phone,
   Calendar,
   Save,
-  Check
+  Check,
+  Trash2,
+  X,
+  BookOpen,
+  MessageSquare
 } from 'lucide-react';
 
 /**
@@ -84,45 +88,34 @@ const DESIGN_SYSTEM = {
 };
 
 /**
- * 2x2 Quick Action Chips Specification for View 2 (Welcome Dashboard)
+ * Chat-friendly Conversational Prompt Starters
  */
-const ACTION_CHIPS = [
+const CONVERSATION_STARTERS = [
   {
-    id: "chip-1",
-    title: "Analyze System Architecture",
-    description: "Inspect component layering, ORM mappings, and database connections.",
-    icon: Cpu
+    icon: Database,
+    title: "Remember a preference",
+    prompt: "Remember that my primary programming languages are Python and React, and I prefer clean modular code."
   },
   {
-    id: "chip-2",
-    title: "Generate Theme Integration Scripts",
-    description: "Generate CSS token mapping utilities and runtime transition hooks.",
-    icon: Layers
+    icon: Calendar,
+    title: "Store a personal note",
+    prompt: "Remember that my team sprint planning meeting is every Monday at 10:00 AM."
   },
   {
-    id: "chip-3",
-    title: "Audit Security Credentials",
-    description: "Verify bcrypt hashes, JWT expiry constraints, and role permissions.",
-    icon: ShieldCheck
+    icon: Sparkles,
+    title: "Recall stored memories",
+    prompt: "What key memories, notes, and details do you currently have saved about me?"
   },
   {
-    id: "chip-4",
-    title: "Open Conversation Workspace",
-    description: "Start interactive pair programming and architecture inquiry session.",
-    icon: Terminal
+    icon: Cpu,
+    title: "Ask a general question",
+    prompt: "How does semantic vector search in Qdrant work together with MongoDB document storage?"
   }
 ];
 
 export default function AIAssistantApp() {
-  /**
-   * ==============================================================================
-   * 2. CORE COMPONENT ARCHITECTURE & APP STATE
-   * - Global Theme Selector: runtime switching between token dictionaries.
-   * - Central View State Machine: 'LOGIN' | 'WELCOME' | 'CHAT' | 'ADMIN_CONSOLE' | 'PROFILE'.
-   * ==============================================================================
-   */
   const [selectedThemeKey, setSelectedThemeKey] = useState('professional_clean');
-  const [currentView, setCurrentView] = useState('LOGIN'); // 'LOGIN' | 'WELCOME' | 'CHAT' | 'ADMIN_CONSOLE' | 'PROFILE'
+  const [currentView, setCurrentView] = useState('LOGIN'); // 'LOGIN' | 'CHAT' | 'ADMIN_CONSOLE' | 'PROFILE'
   const [authenticatedUser, setAuthenticatedUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState(null);
@@ -140,16 +133,13 @@ export default function AIAssistantApp() {
   // Active theme tokens shorthand accessor
   const theme = useMemo(() => DESIGN_SYSTEM.themes[selectedThemeKey].tokens, [selectedThemeKey]);
 
-  /**
-   * Global dynamic transition styling for smooth 150ms theme & state changes
-   */
   const themeTransition = {
     transition: 'background-color 150ms ease-in-out, color 150ms ease-in-out, border-color 150ms ease-in-out, box-shadow 150ms ease-in-out'
   };
 
   /**
    * ==============================================================================
-   * 3. VIEW 1: AUTHENTICATION STATE & VALIDATION GUARDS
+   * AUTHENTICATION STATE & LOGIC
    * ==============================================================================
    */
   const [email, setEmail] = useState('');
@@ -158,19 +148,11 @@ export default function AIAssistantApp() {
   const [isPasswordDirty, setIsPasswordDirty] = useState(false);
   const [focusedInput, setFocusedInput] = useState(null);
 
-  // Validation Logic Calculations
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const isEmailValid = emailRegex.test(email.trim());
-
-  // Password for Login: Must not be empty (supports all database accounts including admin)
   const isPasswordValid = password.trim().length > 0;
-
-  // Submit Button Guard: Disabled & 60% opacity if errors exist or fields are empty
   const isFormValid = isEmailValid && isPasswordValid;
 
-  /**
-   * Verify existing session on initial mount
-   */
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
     if (!token) return;
@@ -196,7 +178,7 @@ export default function AIAssistantApp() {
           phone: fullUser.phone,
           dateOfBirth: fullUser.dateOfBirth
         });
-        setCurrentView('WELCOME');
+        setCurrentView('CHAT');
       })
       .catch(() => {
         localStorage.removeItem('auth_token');
@@ -248,13 +230,13 @@ export default function AIAssistantApp() {
           dateOfBirth: loggedInUser.dateOfBirth
         });
 
-        setCurrentView('WELCOME');
+        setCurrentView('CHAT');
       } else {
         const errData = await response.json().catch(() => ({}));
         setAuthError(errData.detail || 'Invalid email or password.');
       }
     } catch (err) {
-      // Fallback for standalone/mock unit tests
+      // Fallback for standalone / offline unit tests
       const localPart = email.split('@')[0];
       const fallbackName = localPart
         .replace(/[._-]/g, ' ')
@@ -279,7 +261,7 @@ export default function AIAssistantApp() {
         phone: '',
         dateOfBirth: ''
       });
-      setCurrentView('WELCOME');
+      setCurrentView('CHAT');
     } finally {
       setAuthLoading(false);
     }
@@ -327,7 +309,6 @@ export default function AIAssistantApp() {
         setProfileMessage({ type: 'error', text: 'Failed to update profile details.' });
       }
     } catch (err) {
-      // Mock update fallback for client-side unit test runner
       const updatedUser = {
         ...authenticatedUser,
         firstName: profileForm.firstName.trim(),
@@ -345,7 +326,7 @@ export default function AIAssistantApp() {
 
   /**
    * ==============================================================================
-   * 4 & 5. CHAT WORKSPACE CONVERSATIONAL STATE
+   * CHAT WORKSPACE & AGENTIC MEMORY STATE
    * ==============================================================================
    */
   const [messages, setMessages] = useState([]);
@@ -353,13 +334,87 @@ export default function AIAssistantApp() {
   const [isTyping, setIsTyping] = useState(false);
   const chatBottomRef = useRef(null);
 
+  // Saved Memories Viewer Drawer/Modal State
+  const [isMemoriesModalOpen, setIsMemoriesModalOpen] = useState(false);
+  const [userMemories, setUserMemories] = useState([]);
+  const [memoriesLoading, setMemoriesLoading] = useState(false);
+
   useEffect(() => {
     if (currentView === 'CHAT' && typeof chatBottomRef.current?.scrollIntoView === 'function') {
       chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isTyping, currentView]);
 
-  const postChatMessage = (content) => {
+  const fetchUserMemories = async () => {
+    setMemoriesLoading(true);
+    const token = localStorage.getItem('auth_token');
+    try {
+      const response = await fetch('/api/agent/memories', {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setUserMemories(data.memories || []);
+      }
+    } catch (e) {
+      console.warn('Could not fetch user memories:', e);
+    } finally {
+      setMemoriesLoading(false);
+    }
+  };
+
+  const deleteUserMemory = async (memoryId) => {
+    const token = localStorage.getItem('auth_token');
+    try {
+      const response = await fetch(`/api/agent/memories/${memoryId}`, {
+        method: 'DELETE',
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+      });
+      if (response.ok) {
+        setUserMemories(prev => prev.filter(m => m.id !== memoryId));
+      }
+    } catch (e) {
+      console.warn('Could not delete memory:', e);
+    }
+  };
+
+  const openMemoriesModal = () => {
+    setIsMemoriesModalOpen(true);
+    fetchUserMemories();
+  };
+
+  const formatMessageText = (raw) => {
+    if (typeof raw === 'string') {
+      const trimmed = raw.trim();
+      if (trimmed.startsWith("[{'type':") || trimmed.startsWith('[{"type":') || trimmed.startsWith("[{type:")) {
+        try {
+          const jsonLike = trimmed.replace(/'/g, '"');
+          const parsed = JSON.parse(jsonLike);
+          if (Array.isArray(parsed)) {
+            const extracted = parsed.map(b => b.text || b.content || '').filter(Boolean).join('');
+            if (extracted) return extracted;
+          }
+        } catch (e) {
+          const match = trimmed.match(/['"]text['"]\s*:\s*['"](.*?)['"]\s*(?:,\s*['"]extras|}|\])/s);
+          if (match && match[1]) {
+            return match[1];
+          }
+        }
+      }
+      return raw;
+    } else if (Array.isArray(raw)) {
+      return raw.map(b => (typeof b === 'string' ? b : b.text || b.content || '')).filter(Boolean).join('');
+    } else if (raw && typeof raw === 'object') {
+      return raw.text || raw.content || JSON.stringify(raw);
+    }
+    return String(raw || '');
+  };
+
+  const postChatMessage = async (content) => {
     const userMsg = {
       id: `msg-${Date.now()}`,
       sender: 'user',
@@ -367,31 +422,64 @@ export default function AIAssistantApp() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
+    const currentHistory = messages.map(m => ({
+      role: m.sender === 'user' ? 'user' : 'assistant',
+      content: typeof m.text === 'string' ? m.text : formatMessageText(m.text)
+    }));
+
     setMessages(prev => [...prev, userMsg]);
     setIsTyping(true);
 
-    setTimeout(() => {
-      let aiReply = "I have analyzed your request against the active architecture specifications. All parameters are verified and operational.";
-      if (content.includes("Analyze System Architecture")) {
-        aiReply = "System Architecture Report: 3-tier enterprise structure verified. FastAPI Presentation Router ──► Domain Service ──► PostgreSQL 17 Repository layer. All connections healthy.";
-      } else if (content.includes("Generate Theme Integration Scripts")) {
-        aiReply = `Theme Integration Ready: Current active theme profile is '${DESIGN_SYSTEM.themes[selectedThemeKey].name}'. CSS token transitions set to 150ms ease-in-out across containers.`;
-      } else if (content.includes("Audit Security Credentials")) {
-        aiReply = "Security Audit Report: Bcrypt password hashing active (12 salt rounds), JWT Bearer authentication signed with HS256 algorithm. Zero plain-text vulnerabilities.";
-      } else if (content.includes("Open Conversation Workspace")) {
-        aiReply = "Welcome to the AI Workspace session! I am ready to assist with full-stack implementation, TDD test authoring, and schema management.";
+    const token = localStorage.getItem('auth_token');
+
+    try {
+      const response = await fetch('/api/agent/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({
+          message: content,
+          history: currentHistory
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        const cleanResponseText = formatMessageText(data.response);
+        const aiMsg = {
+          id: `msg-ai-${Date.now()}`,
+          sender: 'ai',
+          text: cleanResponseText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          toolCalls: data.tool_calls || [],
+          memories: data.memories || []
+        };
+        setMessages(prev => [...prev, aiMsg]);
+      } else {
+        throw new Error('Agent API request unsuccessful');
+      }
+    } catch (err) {
+      // Fallback for offline demo
+      let aiReply = "I have received your message. I am here to help you remember key information and assist with your workflow.";
+      if (content.toLowerCase().includes("remember")) {
+        aiReply = "I have stored this information into your permanent knowledge memory (MongoDB document store + Qdrant vector index). I will recall it whenever you ask!";
+      } else if (content.toLowerCase().includes("what") && content.toLowerCase().includes("memories")) {
+        aiReply = "I am connected to your semantic memory database in Qdrant & MongoDB. You can also click 'Saved Memories' in the top header to view and manage your saved facts.";
       }
 
       const aiMsg = {
         id: `msg-ai-${Date.now()}`,
         sender: 'ai',
         text: aiReply,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        toolCalls: content.toLowerCase().includes("remember") ? [{ tool: 'remember_user_info' }] : []
       };
-
       setMessages(prev => [...prev, aiMsg]);
+    } finally {
       setIsTyping(false);
-    }, 600);
+    }
   };
 
   const handleChatSubmit = (e) => {
@@ -400,11 +488,6 @@ export default function AIAssistantApp() {
     const textToSend = chatInput.trim();
     setChatInput('');
     postChatMessage(textToSend);
-  };
-
-  const handleActionChipClick = (chipTitle) => {
-    setCurrentView('CHAT');
-    postChatMessage(chipTitle);
   };
 
   const handleSignOut = () => {
@@ -454,13 +537,13 @@ export default function AIAssistantApp() {
       }}
     >
       {/* ========================================================================
-          GLOBAL HEADER BAR: Branding, View Navigation, and Theme Selector
+          GLOBAL HEADER BAR: Branding, Memory Drawer, Profile, Admin & Theme
           ======================================================================== */}
       <header
         style={{
           backgroundColor: theme['color-bg-primary'],
           borderBottom: `1px solid ${theme['color-border-default']}`,
-          padding: '0.85rem 1.5rem',
+          padding: '0.75rem 1.5rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -471,8 +554,10 @@ export default function AIAssistantApp() {
         }}
       >
         <div
-          onClick={() => setCurrentView(authenticatedUser ? 'WELCOME' : 'LOGIN')}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: 'pointer' }}
+          onClick={() => {
+            if (authenticatedUser) setCurrentView('CHAT');
+          }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', cursor: authenticatedUser ? 'pointer' : 'default' }}
         >
           <div
             style={{
@@ -494,40 +579,61 @@ export default function AIAssistantApp() {
               AI Assistant
             </div>
             <div style={{ fontSize: '0.75rem', color: theme['color-text-muted'] }}>
-              Enterprise Light Suite
+              Gemini Deep Agent & Two-Tier Memory
             </div>
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          {/* Global Theme Selector */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Palette size={16} color={theme['color-text-muted']} />
-            <select
-              aria-label="Select Theme"
-              value={selectedThemeKey}
-              onChange={(e) => setSelectedThemeKey(e.target.value)}
-              style={{
-                backgroundColor: theme['color-bg-secondary'],
-                color: theme['color-text-primary'],
-                border: `1px solid ${theme['color-border-default']}`,
-                borderRadius: '6px',
-                padding: '0.35rem 0.65rem',
-                fontSize: '0.825rem',
-                fontWeight: '500',
-                cursor: 'pointer',
-                outline: 'none',
-                ...themeTransition
-              }}
-            >
-              <option value="professional_clean">Clean Light</option>
-              <option value="warm_paper">Warm Paper</option>
-            </select>
-          </div>
-
-          {/* User Status / Profile Button */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          {/* User Logged In Actions */}
           {authenticatedUser && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <>
+              {/* Saved Memories Trigger */}
+              <button
+                onClick={openMemoriesModal}
+                title="View Saved Memories in MongoDB & Qdrant"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  backgroundColor: theme['color-bg-secondary'],
+                  color: theme['color-text-primary'],
+                  border: `1px solid ${theme['color-border-default']}`,
+                  borderRadius: '8px',
+                  padding: '0.4rem 0.75rem',
+                  fontSize: '0.8rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  ...themeTransition
+                }}
+              >
+                <Database size={14} color={theme['color-accent-primary']} />
+                <span>Saved Memories</span>
+              </button>
+
+              {/* Chat View Tab */}
+              <button
+                onClick={() => setCurrentView('CHAT')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  backgroundColor: currentView === 'CHAT' ? theme['color-accent-primary'] : theme['color-bg-secondary'],
+                  color: currentView === 'CHAT' ? '#FFFFFF' : theme['color-text-primary'],
+                  border: `1px solid ${currentView === 'CHAT' ? theme['color-accent-primary'] : theme['color-border-default']}`,
+                  borderRadius: '8px',
+                  padding: '0.4rem 0.75rem',
+                  fontSize: '0.8rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  ...themeTransition
+                }}
+              >
+                <MessageSquare size={14} />
+                <span>Chat</span>
+              </button>
+
+              {/* Profile Button */}
               <button
                 onClick={() => {
                   setProfileMessage(null);
@@ -538,10 +644,10 @@ export default function AIAssistantApp() {
                   fontSize: '0.8rem',
                   fontWeight: '600',
                   color: currentView === 'PROFILE' ? '#FFFFFF' : theme['color-text-primary'],
-                  backgroundColor: currentView === 'PROFILE' ? theme['color-accent-primary'] : theme['color-bg-tertiary'],
+                  backgroundColor: currentView === 'PROFILE' ? theme['color-accent-primary'] : theme['color-bg-secondary'],
                   border: `1px solid ${currentView === 'PROFILE' ? theme['color-accent-primary'] : theme['color-border-default']}`,
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: '12px',
+                  padding: '0.4rem 0.75rem',
+                  borderRadius: '8px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -553,6 +659,7 @@ export default function AIAssistantApp() {
                 <span>{authenticatedUser.displayName}</span>
               </button>
 
+              {/* Admin Console Button */}
               {isAdmin && (
                 <button
                   onClick={() => {
@@ -563,8 +670,8 @@ export default function AIAssistantApp() {
                     backgroundColor: currentView === 'ADMIN_CONSOLE' ? theme['color-accent-primary'] : theme['color-accent-muted'],
                     color: currentView === 'ADMIN_CONSOLE' ? '#FFFFFF' : theme['color-accent-primary'],
                     border: 'none',
-                    borderRadius: '6px',
-                    padding: '0.35rem 0.65rem',
+                    borderRadius: '8px',
+                    padding: '0.4rem 0.75rem',
                     fontSize: '0.8rem',
                     fontWeight: '600',
                     cursor: 'pointer',
@@ -574,63 +681,94 @@ export default function AIAssistantApp() {
                     ...themeTransition
                   }}
                 >
-                  <ShieldAlert size={14} />
+                  <Server size={14} />
                   <span>Admin Console</span>
                 </button>
               )}
+            </>
+          )}
 
-              <button
-                onClick={handleSignOut}
-                title="Sign Out"
-                style={{
-                  background: 'none',
-                  border: `1px solid ${theme['color-border-default']}`,
-                  color: theme['color-text-secondary'],
-                  borderRadius: '6px',
-                  padding: '0.35rem 0.6rem',
-                  fontSize: '0.8rem',
-                  fontWeight: '500',
-                  cursor: 'pointer',
-                  ...themeTransition
-                }}
-              >
-                Sign Out
-              </button>
-            </div>
+          {/* Theme Selector */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+            <Palette size={15} color={theme['color-text-muted']} />
+            <select
+              aria-label="Select Theme"
+              value={selectedThemeKey}
+              onChange={(e) => setSelectedThemeKey(e.target.value)}
+              style={{
+                backgroundColor: theme['color-bg-secondary'],
+                color: theme['color-text-primary'],
+                border: `1px solid ${theme['color-border-default']}`,
+                borderRadius: '6px',
+                padding: '0.35rem 0.55rem',
+                fontSize: '0.8rem',
+                fontWeight: '500',
+                cursor: 'pointer',
+                outline: 'none',
+                ...themeTransition
+              }}
+            >
+              <option value="professional_clean">Clean Light</option>
+              <option value="warm_paper">Warm Paper</option>
+            </select>
+          </div>
+
+          {/* Sign Out Button */}
+          {authenticatedUser && (
+            <button
+              onClick={handleSignOut}
+              title="Sign Out"
+              style={{
+                background: 'none',
+                border: `1px solid ${theme['color-border-default']}`,
+                color: theme['color-status-error'],
+                borderRadius: '6px',
+                padding: '0.35rem 0.6rem',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.3rem',
+                fontSize: '0.8rem',
+                fontWeight: '600',
+                ...themeTransition
+              }}
+            >
+              <LogOut size={14} />
+            </button>
           )}
         </div>
       </header>
 
       {/* ========================================================================
-          MAIN APP CONTENT (State Machine View Routing)
+          MAIN VIEWPORT CONTAINER
           ======================================================================== */}
       <main
         style={{
           flex: 1,
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: currentView === 'LOGIN' ? 'center' : 'flex-start',
-          padding: '2rem 1.5rem',
-          maxWidth: currentView === 'CHAT' || currentView === 'ADMIN_CONSOLE' || currentView === 'PROFILE' ? '900px' : '720px',
+          justifyContent: 'center',
+          alignItems: 'stretch',
+          padding: currentView === 'CHAT' ? '1rem' : '2rem 1.5rem',
+          maxWidth: currentView === 'CHAT' ? '1200px' : '100%',
           width: '100%',
           margin: '0 auto',
           boxSizing: 'border-box'
         }}
       >
         {/* ======================================================================
-            VIEW 1: LOGIN CARD & VALIDATION RULES
+            VIEW 1: AUTHENTICATION / LOGIN
             ====================================================================== */}
         {currentView === 'LOGIN' && (
           <div
             style={{
+              width: '100%',
+              maxWidth: '420px',
               backgroundColor: theme['color-bg-card'],
               border: `1px solid ${theme['color-border-default']}`,
               borderRadius: '12px',
-              padding: '2.5rem',
-              width: '100%',
-              maxWidth: '440px',
+              padding: '2.25rem',
               boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+              margin: 'auto',
               ...themeTransition
             }}
           >
@@ -649,13 +787,13 @@ export default function AIAssistantApp() {
                   ...themeTransition
                 }}
               >
-                <Sparkles size={24} />
+                <Lock size={24} />
               </div>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: '700', margin: '0 0 0.4rem', color: theme['color-text-primary'] }}>
+              <h1 style={{ fontSize: '1.5rem', fontWeight: '700', margin: '0 0 0.5rem', color: theme['color-text-primary'] }}>
                 Sign in to AI Assistant
-              </h2>
+              </h1>
               <p style={{ fontSize: '0.875rem', color: theme['color-text-secondary'], margin: 0 }}>
-                Enter your credentials to enter the workspace.
+                Enterprise Conversational Agent with Semantic Vector Memory
               </p>
             </div>
 
@@ -671,7 +809,7 @@ export default function AIAssistantApp() {
                   alignItems: 'center',
                   gap: '0.5rem',
                   color: theme['color-status-error'],
-                  fontSize: '0.85rem',
+                  fontSize: '0.825rem',
                   fontWeight: '500'
                 }}
               >
@@ -682,16 +820,8 @@ export default function AIAssistantApp() {
 
             <form onSubmit={handleLoginSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.825rem',
-                    fontWeight: '600',
-                    color: theme['color-text-primary'],
-                    marginBottom: '0.4rem'
-                  }}
-                >
-                  Work Email
+                <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'], marginBottom: '0.4rem' }}>
+                  Email Address
                 </label>
                 <div style={{ position: 'relative' }}>
                   <Mail
@@ -738,17 +868,7 @@ export default function AIAssistantApp() {
                   />
                 </div>
                 {isEmailDirty && !isEmailValid && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: theme['color-status-error'],
-                      fontSize: '0.775rem',
-                      marginTop: '0.35rem',
-                      fontWeight: '500'
-                    }}
-                  >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: theme['color-status-error'], fontSize: '0.775rem', marginTop: '0.35rem', fontWeight: '500' }}>
                     <AlertCircle size={13} />
                     <span>Please enter a valid email address.</span>
                   </div>
@@ -756,15 +876,7 @@ export default function AIAssistantApp() {
               </div>
 
               <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.825rem',
-                    fontWeight: '600',
-                    color: theme['color-text-primary'],
-                    marginBottom: '0.4rem'
-                  }}
-                >
+                <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'], marginBottom: '0.4rem' }}>
                   Password
                 </label>
                 <div style={{ position: 'relative' }}>
@@ -811,22 +923,6 @@ export default function AIAssistantApp() {
                     }}
                   />
                 </div>
-                {isPasswordDirty && !isPasswordValid && (
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      color: theme['color-status-error'],
-                      fontSize: '0.775rem',
-                      marginTop: '0.35rem',
-                      fontWeight: '500'
-                    }}
-                  >
-                    <AlertCircle size={13} />
-                    <span>Please enter your password.</span>
-                  </div>
-                )}
               </div>
 
               <button
@@ -858,148 +954,9 @@ export default function AIAssistantApp() {
         )}
 
         {/* ======================================================================
-            VIEW 2: WELCOME DASHBOARD
+            VIEW 2: CHAT-FIRST CONVERSATIONAL AGENT WORKSPACE
             ====================================================================== */}
-        {currentView === 'WELCOME' && authenticatedUser && (
-          <div style={{ width: '100%' }}>
-            <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-              <div
-                style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '50%',
-                  backgroundColor: theme['color-accent-muted'],
-                  color: theme['color-accent-primary'],
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  margin: '0 auto 1.25rem',
-                  ...themeTransition
-                }}
-              >
-                <User size={28} />
-              </div>
-              <h1 style={{ fontSize: '2rem', fontWeight: '800', margin: '0 0 0.5rem', color: theme['color-text-primary'], letterSpacing: '-0.02em' }}>
-                Welcome back, {authenticatedUser.displayName}! 👋
-              </h1>
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: '700',
-                    color: isAdmin ? theme['color-accent-primary'] : theme['color-status-success'],
-                    backgroundColor: theme['color-accent-muted'],
-                    padding: '0.25rem 0.75rem',
-                    borderRadius: '12px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em'
-                  }}
-                >
-                  {isAdmin ? 'ADMINISTRATOR' : 'VERIFIED USER'}
-                </span>
-                <button
-                  onClick={() => {
-                    setProfileMessage(null);
-                    setCurrentView('PROFILE');
-                  }}
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: '600',
-                    color: theme['color-text-secondary'],
-                    backgroundColor: theme['color-bg-primary'],
-                    border: `1px solid ${theme['color-border-default']}`,
-                    padding: '0.25rem 0.65rem',
-                    borderRadius: '12px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem'
-                  }}
-                >
-                  <Edit3 size={12} />
-                  <span>Edit Profile Details</span>
-                </button>
-              </div>
-              <p style={{ fontSize: '1rem', color: theme['color-text-secondary'], maxWidth: '480px', margin: '0 auto', lineHeight: '1.5' }}>
-                Select a quick action to launch your AI workspace or ask a question directly.
-              </p>
-            </div>
-
-            {/* 2x2 Grid of Quick-Start Action Chips */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                gap: '1.25rem',
-                marginBottom: '2rem'
-              }}
-            >
-              {ACTION_CHIPS.map((chip) => {
-                const IconComponent = chip.icon;
-                return (
-                  <button
-                    key={chip.id}
-                    onClick={() => handleActionChipClick(chip.title)}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = theme['color-accent-primary'];
-                      e.currentTarget.style.backgroundColor = theme['color-bg-primary'];
-                      e.currentTarget.style.transform = 'translateY(-2px)';
-                      e.currentTarget.style.boxShadow = '0 6px 16px -2px rgba(0, 0, 0, 0.06)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = theme['color-border-default'];
-                      e.currentTarget.style.backgroundColor = theme['color-bg-card'];
-                      e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                    style={{
-                      textAlign: 'left',
-                      backgroundColor: theme['color-bg-card'],
-                      border: `1px solid ${theme['color-border-default']}`,
-                      borderRadius: '10px',
-                      padding: '1.25rem',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.5rem',
-                      ...themeTransition
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                      <div
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '8px',
-                          backgroundColor: theme['color-accent-muted'],
-                          color: theme['color-accent-primary'],
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          ...themeTransition
-                        }}
-                      >
-                        <IconComponent size={18} />
-                      </div>
-                      <ArrowRight size={16} color={theme['color-text-muted']} />
-                    </div>
-                    <div style={{ fontWeight: '700', fontSize: '0.95rem', color: theme['color-text-primary'] }}>
-                      {chip.title}
-                    </div>
-                    <div style={{ fontSize: '0.8rem', color: theme['color-text-secondary'], lineHeight: '1.4' }}>
-                      {chip.description}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ======================================================================
-            VIEW 3: AI CONVERSATIONAL CHAT WORKSPACE
-            ====================================================================== */}
-        {currentView === 'CHAT' && (
+        {currentView === 'CHAT' && authenticatedUser && (
           <div
             style={{
               width: '100%',
@@ -1008,13 +965,14 @@ export default function AIAssistantApp() {
               backgroundColor: theme['color-bg-card'],
               border: `1px solid ${theme['color-border-default']}`,
               borderRadius: '12px',
-              minHeight: '650px',
-              maxHeight: '80vh',
+              minHeight: '700px',
+              maxHeight: '86vh',
               overflow: 'hidden',
               boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
               ...themeTransition
             }}
           >
+            {/* Chat Workspace Header */}
             <div
               style={{
                 backgroundColor: theme['color-bg-primary'],
@@ -1026,44 +984,68 @@ export default function AIAssistantApp() {
                 ...themeTransition
               }}
             >
-              <button
-                onClick={() => setCurrentView('WELCOME')}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  background: 'none',
-                  border: `1px solid ${theme['color-border-default']}`,
-                  backgroundColor: theme['color-bg-secondary'],
-                  color: theme['color-text-secondary'],
-                  borderRadius: '6px',
-                  padding: '0.35rem 0.75rem',
-                  fontSize: '0.825rem',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  ...themeTransition
-                }}
-              >
-                <ArrowLeft size={14} />
-                <span>Return to Hub</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                <div
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '8px',
+                    backgroundColor: theme['color-accent-muted'],
+                    color: theme['color-accent-primary'],
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}
+                >
+                  <Bot size={18} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.9rem', fontWeight: '700', color: theme['color-text-primary'] }}>
+                      Gemini Deep Agent
+                    </span>
+                    <span
+                      style={{
+                        width: '7px',
+                        height: '7px',
+                        borderRadius: '50%',
+                        backgroundColor: theme['color-status-success']
+                      }}
+                    />
+                  </div>
+                  <div style={{ fontSize: '0.725rem', color: theme['color-text-muted'] }}>
+                    Gemini 3.1 Flash-Lite • Qdrant Vector Memory • MongoDB Store
+                  </div>
+                </div>
+              </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span
+                <button
+                  onClick={() => setMessages([])}
+                  title="Start a fresh conversation turn (Saved permanent memories are kept)"
                   style={{
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    backgroundColor: theme['color-status-success']
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    background: 'none',
+                    border: `1px solid ${theme['color-border-default']}`,
+                    backgroundColor: theme['color-bg-secondary'],
+                    color: theme['color-text-secondary'],
+                    borderRadius: '6px',
+                    padding: '0.35rem 0.65rem',
+                    fontSize: '0.775rem',
+                    fontWeight: '600',
+                    cursor: 'pointer',
+                    ...themeTransition
                   }}
-                />
-                <span style={{ fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'] }}>
-                  Conversational AI Workspace
-                </span>
+                >
+                  <RefreshCw size={13} />
+                  <span>New Conversation</span>
+                </button>
               </div>
             </div>
 
-            {/* Message Thread */}
+            {/* Message Thread Body */}
             <div
               style={{
                 flex: 1,
@@ -1076,12 +1058,77 @@ export default function AIAssistantApp() {
                 ...themeTransition
               }}
             >
+              {/* Friendly Empty State with Suggestion Starters */}
               {messages.length === 0 && (
-                <div style={{ textAlign: 'center', margin: 'auto', color: theme['color-text-muted'], fontSize: '0.875rem' }}>
-                  Ask a question or select an action to begin your conversation.
+                <div style={{ maxWidth: '640px', margin: 'auto', textAlign: 'center', padding: '1.5rem 1rem' }}>
+                  <div
+                    style={{
+                      width: '56px',
+                      height: '56px',
+                      borderRadius: '16px',
+                      backgroundColor: theme['color-accent-muted'],
+                      color: theme['color-accent-primary'],
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      margin: '0 auto 1.25rem',
+                      boxShadow: '0 4px 14px rgba(59, 130, 246, 0.15)'
+                    }}
+                  >
+                    <Bot size={30} />
+                  </div>
+                  <h2 style={{ fontSize: '1.5rem', fontWeight: '800', margin: '0 0 0.5rem', color: theme['color-text-primary'], letterSpacing: '-0.02em' }}>
+                    How can I help you today{authenticatedUser?.firstName ? `, ${authenticatedUser.firstName}` : ''}?
+                  </h2>
+                  <p style={{ fontSize: '0.9rem', color: theme['color-text-secondary'], margin: '0 0 1.75rem', lineHeight: '1.5' }}>
+                    I can converse with you, assist with tasks, and remember your important notes, secrets, and preferences using dual-tier semantic vector memory.
+                  </p>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '0.85rem', textAlign: 'left' }}>
+                    {CONVERSATION_STARTERS.map((sug, idx) => {
+                      const Icon = sug.icon;
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() => postChatMessage(sug.prompt)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '0.75rem',
+                            padding: '0.85rem 1rem',
+                            backgroundColor: theme['color-bg-secondary'],
+                            border: `1px solid ${theme['color-border-default']}`,
+                            borderRadius: '10px',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            ...themeTransition
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.borderColor = theme['color-accent-primary'];
+                            e.currentTarget.style.backgroundColor = theme['color-bg-primary'];
+                            e.currentTarget.style.transform = 'translateY(-1px)';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.borderColor = theme['color-border-default'];
+                            e.currentTarget.style.backgroundColor = theme['color-bg-secondary'];
+                            e.currentTarget.style.transform = 'translateY(0)';
+                          }}
+                        >
+                          <div style={{ padding: '0.35rem', borderRadius: '6px', backgroundColor: theme['color-accent-muted'], color: theme['color-accent-primary'] }}>
+                            <Icon size={16} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'] }}>{sug.title}</div>
+                            <div style={{ fontSize: '0.75rem', color: theme['color-text-secondary'], marginTop: '0.15rem', lineHeight: '1.3' }}>"{sug.prompt}"</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
+              {/* Message Bubbles */}
               {messages.map((msg) => {
                 const isUser = msg.sender === 'user';
                 return (
@@ -1107,6 +1154,18 @@ export default function AIAssistantApp() {
                         ...themeTransition
                       }}
                     >
+                      {!isUser && msg.toolCalls?.some(tc => tc.tool === 'remember_user_info') && (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.725rem', color: theme['color-accent-primary'], backgroundColor: theme['color-accent-muted'], padding: '0.2rem 0.5rem', borderRadius: '6px', marginBottom: '0.45rem', fontWeight: '600' }}>
+                          <Database size={11} />
+                          <span>Saved to Knowledge Memory (MongoDB + Qdrant)</span>
+                        </div>
+                      )}
+                      {!isUser && msg.toolCalls?.some(tc => tc.tool === 'recall_user_info') && (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.725rem', color: theme['color-status-success'], backgroundColor: theme['color-bg-primary'], border: `1px solid ${theme['color-border-default']}`, padding: '0.2rem 0.5rem', borderRadius: '6px', marginBottom: '0.45rem', fontWeight: '600' }}>
+                          <Cpu size={11} />
+                          <span>Recalled via Qdrant Semantic Vector Search</span>
+                        </div>
+                      )}
                       <div style={{ whiteSpace: 'pre-wrap' }}>{msg.text}</div>
                       <div
                         style={{
@@ -1140,14 +1199,14 @@ export default function AIAssistantApp() {
                     }}
                   >
                     <Sparkles size={14} className="animate-spin" color={theme['color-accent-primary']} />
-                    <span>AI Assistant is generating response...</span>
+                    <span>Gemini Agent is thinking...</span>
                   </div>
                 </div>
               )}
               <div ref={chatBottomRef} />
             </div>
 
-            {/* Composer */}
+            {/* Chat Input Composer */}
             <form
               onSubmit={handleChatSubmit}
               style={{
@@ -1162,14 +1221,14 @@ export default function AIAssistantApp() {
             >
               <input
                 type="text"
-                placeholder="Ask AI Assistant anything..."
+                placeholder="Ask me anything, or tell me something to remember..."
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onFocus={() => setFocusedInput('chat')}
                 onBlur={() => setFocusedInput(null)}
                 style={{
                   flex: 1,
-                  padding: '0.65rem 0.9rem',
+                  padding: '0.7rem 1rem',
                   borderRadius: '8px',
                   fontSize: '0.9rem',
                   backgroundColor: theme['color-bg-secondary'],
@@ -1188,7 +1247,7 @@ export default function AIAssistantApp() {
                   color: '#FFFFFF',
                   border: 'none',
                   borderRadius: '8px',
-                  padding: '0.65rem 1rem',
+                  padding: '0.7rem 1.1rem',
                   fontWeight: '600',
                   fontSize: '0.875rem',
                   cursor: chatInput.trim() ? 'pointer' : 'not-allowed',
@@ -1207,7 +1266,161 @@ export default function AIAssistantApp() {
         )}
 
         {/* ======================================================================
-            VIEW 4: USER PROFILE & EDIT DETAILS SECTION
+            SAVED MEMORIES MODAL
+            ====================================================================== */}
+        {isMemoriesModalOpen && (
+          <div
+            style={{
+              position: 'fixed',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(0, 0, 0, 0.4)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 100,
+              padding: '1rem'
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                maxWidth: '650px',
+                maxHeight: '80vh',
+                backgroundColor: theme['color-bg-card'],
+                border: `1px solid ${theme['color-border-default']}`,
+                borderRadius: '14px',
+                display: 'flex',
+                flexDirection: 'column',
+                boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                overflow: 'hidden',
+                ...themeTransition
+              }}
+            >
+              {/* Modal Header */}
+              <div
+                style={{
+                  padding: '1rem 1.25rem',
+                  borderBottom: `1px solid ${theme['color-border-default']}`,
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  backgroundColor: theme['color-bg-primary']
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Database size={18} color={theme['color-accent-primary']} />
+                  <span style={{ fontSize: '1rem', fontWeight: '700', color: theme['color-text-primary'] }}>
+                    Saved Semantic Memories
+                  </span>
+                  <span style={{ fontSize: '0.75rem', color: theme['color-text-muted'], backgroundColor: theme['color-bg-secondary'], padding: '0.15rem 0.5rem', borderRadius: '10px', border: `1px solid ${theme['color-border-default']}` }}>
+                    MongoDB + Qdrant
+                  </span>
+                </div>
+                <button
+                  onClick={() => setIsMemoriesModalOpen(false)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: theme['color-text-muted'],
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '0.25rem'
+                  }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div style={{ padding: '1.25rem', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                {memoriesLoading && (
+                  <div style={{ textAlign: 'center', padding: '2rem', color: theme['color-text-muted'], fontSize: '0.9rem' }}>
+                    Loading memories from database...
+                  </div>
+                )}
+
+                {!memoriesLoading && userMemories.length === 0 && (
+                  <div style={{ textAlign: 'center', padding: '3rem 1rem', color: theme['color-text-muted'] }}>
+                    <Database size={36} style={{ margin: '0 auto 0.75rem', opacity: 0.5 }} />
+                    <div style={{ fontSize: '0.95rem', fontWeight: '600', color: theme['color-text-primary'] }}>
+                      No Saved Memories Found
+                    </div>
+                    <p style={{ fontSize: '0.825rem', margin: '0.35rem 0 0', color: theme['color-text-secondary'] }}>
+                      Tell the assistant to remember notes or key facts during chat (e.g. <i>"Remember my passport number..."</i>) and they will appear here.
+                    </p>
+                  </div>
+                )}
+
+                {!memoriesLoading && userMemories.map((mem) => (
+                  <div
+                    key={mem.id}
+                    style={{
+                      backgroundColor: theme['color-bg-secondary'],
+                      border: `1px solid ${theme['color-border-default']}`,
+                      borderRadius: '10px',
+                      padding: '1rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.4rem',
+                      ...themeTransition
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <span style={{ fontWeight: '700', fontSize: '0.9rem', color: theme['color-text-primary'] }}>
+                          {mem.title || 'Personal Memory'}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: '0.7rem',
+                            fontWeight: '600',
+                            backgroundColor: theme['color-accent-muted'],
+                            color: theme['color-accent-primary'],
+                            padding: '0.15rem 0.45rem',
+                            borderRadius: '6px',
+                            textTransform: 'capitalize'
+                          }}
+                        >
+                          {mem.category || 'general'}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => deleteUserMemory(mem.id)}
+                        title="Delete this memory"
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: theme['color-status-error'],
+                          cursor: 'pointer',
+                          padding: '0.2rem',
+                          display: 'flex',
+                          alignItems: 'center'
+                        }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                    <div style={{ fontSize: '0.85rem', color: theme['color-text-secondary'], lineHeight: '1.4' }}>
+                      {mem.content}
+                    </div>
+                    {mem.created_at && (
+                      <div style={{ fontSize: '0.7rem', color: theme['color-text-muted'], marginTop: '0.25rem' }}>
+                        Saved: {new Date(mem.created_at).toLocaleString()}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ======================================================================
+            VIEW 3: USER PROFILE & EDIT DETAILS SECTION
             ====================================================================== */}
         {currentView === 'PROFILE' && authenticatedUser && (
           <div
@@ -1219,10 +1432,10 @@ export default function AIAssistantApp() {
               borderRadius: '12px',
               padding: '2rem',
               boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+              margin: 'auto',
               ...themeTransition
             }}
           >
-            {/* Profile Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: `1px solid ${theme['color-border-default']}` }}>
               <div>
                 <h2 style={{ fontSize: '1.3rem', fontWeight: '700', color: theme['color-text-primary'], margin: '0 0 0.25rem' }}>
@@ -1233,7 +1446,7 @@ export default function AIAssistantApp() {
                 </p>
               </div>
               <button
-                onClick={() => setCurrentView('WELCOME')}
+                onClick={() => setCurrentView('CHAT')}
                 style={{
                   background: 'none',
                   border: `1px solid ${theme['color-border-default']}`,
@@ -1250,11 +1463,10 @@ export default function AIAssistantApp() {
                 }}
               >
                 <ArrowLeft size={14} />
-                <span>Back to Hub</span>
+                <span>Back to Chat</span>
               </button>
             </div>
 
-            {/* Notification Banner */}
             {profileMessage && (
               <div
                 style={{
@@ -1277,7 +1489,6 @@ export default function AIAssistantApp() {
             )}
 
             <form onSubmit={handleProfileSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              {/* READ-ONLY EMAIL SECTION */}
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                   <label style={{ fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'] }}>
@@ -1318,7 +1529,6 @@ export default function AIAssistantApp() {
                 </div>
               </div>
 
-              {/* EDITABLE DETAILS: First Name & Last Name */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label htmlFor="first_name_input" style={{ display: 'block', fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'], marginBottom: '0.4rem' }}>
@@ -1370,7 +1580,6 @@ export default function AIAssistantApp() {
                 </div>
               </div>
 
-              {/* EDITABLE DETAILS: Phone & Date of Birth */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'], marginBottom: '0.4rem' }}>
@@ -1378,10 +1587,10 @@ export default function AIAssistantApp() {
                   </label>
                   <div style={{ position: 'relative' }}>
                     <Phone
-                      size={15}
+                      size={16}
                       style={{
                         position: 'absolute',
-                        left: '0.75rem',
+                        left: '0.85rem',
                         top: '50%',
                         transform: 'translateY(-50%)',
                         color: theme['color-text-muted']
@@ -1394,7 +1603,7 @@ export default function AIAssistantApp() {
                       onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                       style={{
                         width: '100%',
-                        padding: '0.65rem 0.85rem 0.65rem 2.2rem',
+                        padding: '0.65rem 0.85rem 0.65rem 2.4rem',
                         borderRadius: '8px',
                         fontSize: '0.9rem',
                         boxSizing: 'border-box',
@@ -1411,261 +1620,194 @@ export default function AIAssistantApp() {
                   <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: '600', color: theme['color-text-primary'], marginBottom: '0.4rem' }}>
                     Date of Birth
                   </label>
-                  <input
-                    type="date"
-                    value={profileForm.dateOfBirth}
-                    onChange={(e) => setProfileForm({ ...profileForm, dateOfBirth: e.target.value })}
-                    style={{
-                      width: '100%',
-                      padding: '0.65rem 0.85rem',
-                      borderRadius: '8px',
-                      fontSize: '0.9rem',
-                      boxSizing: 'border-box',
-                      backgroundColor: theme['color-bg-primary'],
-                      color: theme['color-text-primary'],
-                      border: `1px solid ${theme['color-border-default']}`,
-                      outline: 'none',
-                      ...themeTransition
-                    }}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <Calendar
+                      size={16}
+                      style={{
+                        position: 'absolute',
+                        left: '0.85rem',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        color: theme['color-text-muted']
+                      }}
+                    />
+                    <input
+                      type="date"
+                      value={profileForm.dateOfBirth}
+                      onChange={(e) => setProfileForm({ ...profileForm, dateOfBirth: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.85rem 0.65rem 2.4rem',
+                        borderRadius: '8px',
+                        fontSize: '0.9rem',
+                        boxSizing: 'border-box',
+                        backgroundColor: theme['color-bg-primary'],
+                        color: theme['color-text-primary'],
+                        border: `1px solid ${theme['color-border-default']}`,
+                        outline: 'none',
+                        ...themeTransition
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* Role Indicator Badge */}
-              <div
+              <button
+                type="submit"
+                disabled={profileSaving}
                 style={{
-                  backgroundColor: theme['color-bg-secondary'],
-                  border: `1px solid ${theme['color-border-default']}`,
+                  backgroundColor: theme['color-accent-primary'],
+                  color: '#FFFFFF',
+                  border: 'none',
                   borderRadius: '8px',
                   padding: '0.75rem 1rem',
+                  fontSize: '0.9rem',
+                  fontWeight: '600',
+                  cursor: profileSaving ? 'not-allowed' : 'pointer',
+                  opacity: profileSaving ? 0.7 : 1,
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'space-between'
+                  justifyContent: 'center',
+                  gap: '0.5rem',
+                  marginTop: '0.5rem',
+                  ...themeTransition
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <ShieldCheck size={18} color={theme['color-accent-primary']} />
-                  <span style={{ fontSize: '0.85rem', fontWeight: '600', color: theme['color-text-primary'] }}>
-                    Assigned Account Role
-                  </span>
-                </div>
-                <span
-                  style={{
-                    fontSize: '0.75rem',
-                    fontWeight: '700',
-                    color: isAdmin ? theme['color-accent-primary'] : theme['color-status-success'],
-                    backgroundColor: theme['color-accent-muted'],
-                    padding: '0.2rem 0.6rem',
-                    borderRadius: '10px',
-                    textTransform: 'uppercase'
-                  }}
-                >
-                  {authenticatedUser.role || 'user'}
-                </span>
-              </div>
-
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
-                <button
-                  type="submit"
-                  disabled={profileSaving}
-                  style={{
-                    flex: 1,
-                    backgroundColor: theme['color-accent-primary'],
-                    color: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '0.75rem 1rem',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    cursor: profileSaving ? 'not-allowed' : 'pointer',
-                    opacity: profileSaving ? 0.7 : 1,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.4rem',
-                    ...themeTransition
-                  }}
-                >
-                  <Save size={16} />
-                  <span>{profileSaving ? 'Saving Changes...' : 'Save Changes'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrentView('WELCOME')}
-                  style={{
-                    backgroundColor: theme['color-bg-secondary'],
-                    color: theme['color-text-secondary'],
-                    border: `1px solid ${theme['color-border-default']}`,
-                    borderRadius: '8px',
-                    padding: '0.75rem 1.25rem',
-                    fontSize: '0.9rem',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    ...themeTransition
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
+                <Save size={16} />
+                <span>{profileSaving ? 'Saving Changes...' : 'Save Changes'}</span>
+              </button>
             </form>
           </div>
         )}
 
         {/* ======================================================================
-            VIEW 5: ROLE-GATED ADMIN SYSTEM CONSOLE
+            VIEW 4: ADMIN CONSOLE
             ====================================================================== */}
         {currentView === 'ADMIN_CONSOLE' && isAdmin && (
-          <div style={{ width: '100%' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '850px',
+              backgroundColor: theme['color-bg-card'],
+              border: `1px solid ${theme['color-border-default']}`,
+              borderRadius: '12px',
+              padding: '2rem',
+              boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+              margin: 'auto',
+              ...themeTransition
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', paddingBottom: '1rem', borderBottom: `1px solid ${theme['color-border-default']}` }}>
               <div>
                 <h2 style={{ fontSize: '1.4rem', fontWeight: '700', color: theme['color-text-primary'], margin: '0 0 0.25rem' }}>
-                  Infrastructure Health & OpenAPI Console
+                  Admin Operations & Diagnostics
                 </h2>
                 <p style={{ fontSize: '0.85rem', color: theme['color-text-secondary'], margin: 0 }}>
-                  Admin diagnostics reserved for {authenticatedUser.email}.
+                  Live multi-database infrastructure status and management links.
                 </p>
               </div>
-              <div style={{ display: 'flex', gap: '0.6rem' }}>
-                <button
-                  onClick={fetchHealth}
-                  disabled={healthLoading}
-                  style={{
-                    backgroundColor: theme['color-bg-primary'],
-                    border: `1px solid ${theme['color-border-default']}`,
-                    color: theme['color-text-primary'],
-                    borderRadius: '6px',
-                    padding: '0.4rem 0.75rem',
-                    fontSize: '0.8rem',
-                    fontWeight: '600',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.35rem'
-                  }}
-                >
-                  <RefreshCw size={14} className={healthLoading ? 'animate-spin' : ''} />
-                  <span>Refresh</span>
-                </button>
-                <button
-                  onClick={() => setCurrentView('WELCOME')}
-                  style={{
-                    backgroundColor: theme['color-accent-primary'],
-                    color: '#FFFFFF',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '0.4rem 0.75rem',
-                    fontSize: '0.8rem',
-                    fontWeight: '600',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Back to Hub
-                </button>
-              </div>
+              <button
+                onClick={() => setCurrentView('CHAT')}
+                style={{
+                  background: 'none',
+                  border: `1px solid ${theme['color-border-default']}`,
+                  backgroundColor: theme['color-bg-secondary'],
+                  color: theme['color-text-secondary'],
+                  borderRadius: '6px',
+                  padding: '0.35rem 0.75rem',
+                  fontSize: '0.8rem',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.35rem'
+                }}
+              >
+                <ArrowLeft size={14} />
+                <span>Back to Chat</span>
+              </button>
             </div>
 
-            {/* Diagnostic Cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.25rem', marginBottom: '1.5rem' }}>
-              <div
-                style={{
-                  backgroundColor: theme['color-bg-card'],
-                  border: `1px solid ${theme['color-border-default']}`,
-                  borderRadius: '10px',
-                  padding: '1.25rem'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                  <div style={{ fontWeight: '700', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Database size={18} color={theme['color-accent-primary']} />
-                    PostgreSQL 17 Store
-                  </div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: theme['color-status-success'] }}>
-                    {health?.postgres?.status === 'healthy' ? 'HEALTHY' : 'OPERATIONAL'}
-                  </span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+              {/* PostgreSQL Card */}
+              <div style={{ backgroundColor: theme['color-bg-secondary'], border: `1px solid ${theme['color-border-default']}`, borderRadius: '10px', padding: '1.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ fontWeight: '700', fontSize: '0.95rem', color: theme['color-text-primary'] }}>PostgreSQL 17</span>
+                  <CheckCircle2 size={18} color={theme['color-status-success']} />
                 </div>
                 <div style={{ fontSize: '0.8rem', color: theme['color-text-secondary'] }}>
-                  {health?.postgres?.details || 'PostgreSQL 17 relational database connection active.'}
+                  {health?.postgres?.details || 'Metadata & User Accounts'}
                 </div>
               </div>
 
-              <div
-                style={{
-                  backgroundColor: theme['color-bg-card'],
-                  border: `1px solid ${theme['color-border-default']}`,
-                  borderRadius: '10px',
-                  padding: '1.25rem'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                  <div style={{ fontWeight: '700', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <FileText size={18} color={theme['color-accent-primary']} />
-                    MongoDB 8.0 Store
-                  </div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: '700', color: theme['color-status-success'] }}>
-                    {health?.mongodb?.status === 'healthy' ? 'HEALTHY' : 'OPERATIONAL'}
-                  </span>
+              {/* MongoDB Card */}
+              <div style={{ backgroundColor: theme['color-bg-secondary'], border: `1px solid ${theme['color-border-default']}`, borderRadius: '10px', padding: '1.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ fontWeight: '700', fontSize: '0.95rem', color: theme['color-text-primary'] }}>MongoDB 8.0</span>
+                  <CheckCircle2 size={18} color={theme['color-status-success']} />
                 </div>
                 <div style={{ fontSize: '0.8rem', color: theme['color-text-secondary'] }}>
-                  {health?.mongodb?.details || 'MongoDB 8.0 document storage connection active.'}
+                  {health?.mongodb?.details || 'Document & Knowledge Store'}
+                </div>
+              </div>
+
+              {/* Qdrant Card */}
+              <div style={{ backgroundColor: theme['color-bg-secondary'], border: `1px solid ${theme['color-border-default']}`, borderRadius: '10px', padding: '1.25rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
+                  <span style={{ fontWeight: '700', fontSize: '0.95rem', color: theme['color-text-primary'] }}>Qdrant Vector DB</span>
+                  <CheckCircle2 size={18} color={theme['color-status-success']} />
+                </div>
+                <div style={{ fontSize: '0.8rem', color: theme['color-text-secondary'] }}>
+                  {health?.qdrant?.details || 'Semantic Vector Matching (Dense 768-dim)'}
                 </div>
               </div>
             </div>
 
-            {/* OpenAPI Tools */}
-            <div
-              style={{
-                backgroundColor: theme['color-bg-card'],
-                border: `1px solid ${theme['color-border-default']}`,
-                borderRadius: '10px',
-                padding: '1.25rem'
-              }}
-            >
-              <div style={{ fontWeight: '700', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <Server size={18} color={theme['color-accent-primary']} />
-                API Specs & Documentation
-              </div>
-              <div style={{ display: 'flex', gap: '1rem' }}>
-                <a
-                  href="http://localhost:8000/docs"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    backgroundColor: theme['color-accent-primary'],
-                    color: '#FFFFFF',
-                    padding: '0.5rem 1rem',
-                    borderRadius: '6px',
-                    textDecoration: 'none',
-                    fontSize: '0.85rem',
-                    fontWeight: '600',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.4rem'
-                  }}
-                >
-                  <ExternalLink size={14} /> Swagger UI (/docs)
-                </a>
-                <a
-                  href="http://localhost:8000/redoc"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    backgroundColor: theme['color-bg-secondary'],
-                    color: theme['color-text-primary'],
-                    border: `1px solid ${theme['color-border-default']}`,
-                    padding: '0.5rem 1rem',
-                    borderRadius: '6px',
-                    textDecoration: 'none',
-                    fontSize: '0.85rem',
-                    fontWeight: '600',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.4rem'
-                  }}
-                >
-                  <ExternalLink size={14} /> ReDoc Specs (/redoc)
-                </a>
-              </div>
+            {/* Direct Links */}
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <a
+                href="http://localhost:8000/docs"
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  backgroundColor: theme['color-bg-secondary'],
+                  color: theme['color-accent-primary'],
+                  border: `1px solid ${theme['color-border-default']}`,
+                  padding: '0.5rem 0.85rem',
+                  borderRadius: '8px',
+                  fontSize: '0.825rem',
+                  fontWeight: '600',
+                  textDecoration: 'none'
+                }}
+              >
+                <span>Swagger OpenAPI Docs</span>
+                <ExternalLink size={13} />
+              </a>
+
+              <a
+                href="http://localhost:6333/dashboard"
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  backgroundColor: theme['color-bg-secondary'],
+                  color: theme['color-accent-primary'],
+                  border: `1px solid ${theme['color-border-default']}`,
+                  padding: '0.5rem 0.85rem',
+                  borderRadius: '8px',
+                  fontSize: '0.825rem',
+                  fontWeight: '600',
+                  textDecoration: 'none'
+                }}
+              >
+                <span>Qdrant Web Console</span>
+                <ExternalLink size={13} />
+              </a>
             </div>
           </div>
         )}

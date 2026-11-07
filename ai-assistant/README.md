@@ -1,6 +1,6 @@
 # AI Assistant Project
 
-An enterprise-ready AI Assistant platform featuring a high-performance Python FastAPI backend (managed with `uv`), a responsive React UI frontend, PostgreSQL for metadata storage, MongoDB for document storage, and full containerization via Docker Compose.
+An enterprise-ready AI Assistant platform featuring a high-performance Python FastAPI backend (managed with `uv`), a responsive React UI frontend, PostgreSQL for metadata storage, MongoDB for document storage, Qdrant for vector storage & semantic search, and full containerization via Docker Compose.
 
 > 📜 **Project Governance**: All development in this repository strictly adheres to the [Project Constitution](CONSTITUTION.md) (TDD Mandate, Enterprise SOLID Architecture, & Automated Graphify Knowledge Sync).
 
@@ -9,11 +9,12 @@ An enterprise-ready AI Assistant platform featuring a high-performance Python Fa
 
 ## Technical Stack
 
-- **Backend API**: Python 3.12+, FastAPI, Pydantic v2, Swagger OpenAPI (`/docs`), SQLAlchemy & `asyncpg` (PostgreSQL), `motor` (MongoDB async).
+- **Backend API**: Python 3.12+, FastAPI, Pydantic v2, Swagger OpenAPI (`/docs`), SQLAlchemy & `asyncpg` (PostgreSQL), `motor` (MongoDB async), `qdrant-client` (Qdrant Vector DB).
 - **Package & Environment Manager**: `uv` (Astral).
 - **Frontend UI**: React 18, Vite, Lucide Icons, Vanilla CSS Design System.
 - **Metadata Database**: PostgreSQL 17 (Latest stable).
 - **Document Store Database**: MongoDB 8.0 (Latest stable).
+- **Vector Database**: Qdrant (High-performance vector store with embedded in-memory fallback & web dashboard).
 - **Codebase Knowledge Graph & Visualization**: Graphify (`graphifyy` AST static parser & D3 visual tree).
 - **Orchestration**: Docker & Docker Compose.
 
@@ -77,6 +78,7 @@ ai-assistant/
    - **FastAPI Backend API**: [http://localhost:8000](http://localhost:8000)
    - **Swagger API Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
    - **ReDoc API Specs**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+   - **Qdrant Vector Dashboard**: [http://localhost:6333/dashboard](http://localhost:6333/dashboard)
 
 ---
 
